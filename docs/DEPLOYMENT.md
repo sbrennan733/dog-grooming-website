@@ -79,6 +79,16 @@ Keep test emails few: Microsoft suspended the sending account once already.
 ## 5. Later
 
 - **Custom domain:** Vercel project → Settings → Domains. Then set `AUTH_URL`.
+- **Customer emails (Resend):** emails to customers (confirm your email,
+  booking updates) go through Resend from the website's own domain, because
+  Outlook-sent mail linking to a brand-new domain was being held back. Set
+  these in Vercel: `SMTP_HOST` = `smtp.resend.com`, `SMTP_PORT` = `465`,
+  `SMTP_USER` = `resend`, `SMTP_PASS` = a Resend API key with Sending access,
+  and `EMAIL_FROM` = `"Bubbles and Barks" <no-reply@bubblesandbarkscarryduff.app>`.
+  The domain must show as Verified in Resend (its DNS records are added in
+  Vercel). Emails to the business itself (consent PDFs, contact messages)
+  still go through Microsoft. Never send test emails to made-up addresses:
+  Resend can shut an account down if more than 4% of emails bounce.
 - **Microsoft token:** it expires after 90 days without use. If emails stop,
   run `node scripts/get-microsoft-refresh-token.mjs <client-id>` and update
   `MS_REFRESH_TOKEN` in Vercel, then redeploy.
