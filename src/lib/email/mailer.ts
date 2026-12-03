@@ -20,16 +20,6 @@ export interface EmailMessage {
   attachments?: EmailAttachment[];
 }
 
-function graphIsConfigured(): boolean {
-  return Boolean(process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN);
-}
-
-function smtpIsConfigured(): boolean {
-  return Boolean(
-    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
-  );
-}
-
 async function sendViaSmtp(message: EmailMessage): Promise<void> {
   const port = Number(process.env.SMTP_PORT ?? 465);
   const secure = port === 465;
@@ -47,10 +37,21 @@ async function sendViaSmtp(message: EmailMessage): Promise<void> {
     },
   });
 
+  const from =
+    process.env.EMAIL_FROM ||
+    `"${businessInfo.name}" <${process.env.SMTP_USER}>`;
+
+  // Some services (e.g. Resend) use a fixed word as the SMTP user name, so it
+  // can't double as the sender address. Fail with a clear reason rather than
+  // letting the service reject the message.
+  if (!process.env.EMAIL_FROM && !process.env.SMTP_USER?.includes("@")) {
+    throw new Error(
+      "EMAIL_FROM must be set: the SMTP user name is not an email address, so there is no sender address to use."
+    );
+  }
+
   await transport.sendMail({
-    from:
-      process.env.EMAIL_FROM ??
-      `"${businessInfo.name}" <${process.env.SMTP_USER}>`,
+    from,
     // Replies go to the business inbox even if the sending account differs.
     replyTo: message.replyTo ?? businessInfo.contact.email,
     to: message.to,
@@ -90,18 +91,51 @@ async function writeToDevOutbox(message: EmailMessage): Promise<void> {
   console.log(`[email] SMTP not configured, wrote "${message.subject}" to ${file}`);
 }
 
+export type EmailTransport = "graph" | "smtp" | "outbox" | "none";
+
+// Emails to the business itself (signed consent forms, contact messages)
+// only ever go to the owner's own inbox, so they stay on her Outlook sender
+// and the customer's details are not passed to a second company. Emails to
+// customers go through the SMTP service (Resend) when it is set up, because
+// it sends from the website's own domain, which Gmail and others trust more
+// than an Outlook address linking to a different domain.
+export function chooseTransport(
+  to: string,
+  env: Partial<Record<string, string>> = process.env
+): EmailTransport {
+  const graph = Boolean(env.MS_CLIENT_ID && env.MS_REFRESH_TOKEN);
+  const smtp = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+
+  if (env.EMAIL_MODE === "outbox" && env.NODE_ENV !== "production") {
+    return "outbox";
+  }
+
+  const toBusiness =
+    to.trim().toLowerCase() === businessInfo.contact.email.toLowerCase();
+
+  const order: EmailTransport[] = toBusiness
+    ? ["graph", "smtp"]
+    : ["smtp", "graph"];
+
+  for (const transport of order) {
+    if (transport === "graph" && graph) return "graph";
+    if (transport === "smtp" && smtp) return "smtp";
+  }
+
+  return env.NODE_ENV !== "production" ? "outbox" : "none";
+}
+
 export async function sendEmail(message: EmailMessage): Promise<void> {
   // EMAIL_MODE=outbox forces the local outbox folder even when real email is
   // configured, so development and tests can never email real people.
-  if (
-    process.env.EMAIL_MODE === "outbox" &&
-    process.env.NODE_ENV !== "production"
-  ) {
+  const transport = chooseTransport(message.to);
+
+  if (transport === "outbox") {
     await writeToDevOutbox(message);
     return;
   }
 
-  if (graphIsConfigured()) {
+  if (transport === "graph") {
     await sendViaGraph(
       {
         clientId: process.env.MS_CLIENT_ID!,
@@ -112,19 +146,14 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
     return;
   }
 
-  if (smtpIsConfigured()) {
+  if (transport === "smtp") {
     await sendViaSmtp(message);
-    return;
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    await writeToDevOutbox(message);
     return;
   }
 
   // Fail loudly: silently dropping verification emails would leave
   // customers stuck with no way to know why.
   throw new Error(
-    "Email is not configured. Set MS_CLIENT_ID and MS_REFRESH_TOKEN, or SMTP_HOST, SMTP_USER and SMTP_PASS (see .env.example)."
+    "Email is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASS (for customer emails) and MS_CLIENT_ID and MS_REFRESH_TOKEN (for the business inbox), see .env.example."
   );
 }

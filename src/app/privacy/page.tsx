@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 // Update this whenever the notice changes.
-const LAST_UPDATED = "18 November 2026";
+const LAST_UPDATED = "3 December 2026";
 
 const sectionClassName = "mb-6 rounded-3xl bg-surface p-8 shadow-soft";
 const listClassName = "list-disc space-y-2 pl-5 text-muted";
@@ -145,8 +145,14 @@ export default function PrivacyPage() {
             <li>Vercel, which hosts the website.</li>
             <li>Neon, which stores the database (in London).</li>
             <li>
-              Microsoft, which provides the email we use to send you booking
-              emails and to receive signed consent forms.
+              Microsoft, which provides the email we use to receive signed
+              consent forms and messages from the website.
+            </li>
+            <li>
+              Resend, which sends you the emails from this website, such as
+              confirming your email address and updates about your bookings.
+              Resend is based in the United States, so your name, email
+              address and the content of those emails are handled there.
             </li>
           </ul>
 
