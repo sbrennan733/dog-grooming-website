@@ -20,8 +20,26 @@ export const galleryImages: GalleryImage[] = [
     height: 1750,
   },
   {
-    src: "/images/dogs/white-dog-in-car.webp",
-    alt: "White dog with a red collar sitting in a car boot after being groomed",
+    src: "/images/dogs/border-collie.webp",
+    alt: "Brown and white collie with a happy open mouth, standing on the grooming table",
+    width: 1500,
+    height: 2000,
+  },
+  {
+    src: "/images/dogs/red-and-white-spaniel.webp",
+    alt: "Red and white spaniel with a teal paw-print bandana, standing on the grooming table",
+    width: 1631,
+    height: 2000,
+  },
+  {
+    src: "/images/dogs/shih-tzu-green-bandana.webp",
+    alt: "Small fluffy white dog with a neat trim and a green bone-print bandana, tilting its head",
+    width: 1500,
+    height: 2000,
+  },
+  {
+    src: "/images/dogs/golden-retriever.webp",
+    alt: "Golden retriever smiling in a light blue paw-print bandana, sitting on the grooming table",
     width: 1500,
     height: 2000,
   },
