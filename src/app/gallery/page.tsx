@@ -33,18 +33,19 @@ export default function GalleryPage() {
 
         <h2 className="mb-6 mt-16 text-3xl text-ink">More fresh faces</h2>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        {/* Flex, not grid, so a short last row is centred rather than left. */}
+        <div className="flex flex-wrap justify-center gap-6">
           {galleryImages.map((image) => (
             <div
               key={image.src}
-              className="overflow-hidden rounded-3xl shadow-soft"
+              className="w-full overflow-hidden rounded-3xl shadow-soft sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]"
             >
               <Image
                 src={image.src}
                 alt={image.alt}
                 width={image.width}
                 height={image.height}
-                sizes="(min-width: 768px) 33vw, 100vw"
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                 className="aspect-[3/4] w-full object-cover transition duration-300 hover:scale-105"
               />
             </div>
