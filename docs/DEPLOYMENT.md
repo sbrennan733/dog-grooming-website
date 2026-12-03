@@ -95,6 +95,12 @@ Keep test emails few: Microsoft suspended the sending account once already.
 - **Database changes:** after a schema change, run `npm run db:deploy:live`
   (it asks for the Neon direct address, hidden) BEFORE merging the code, so
   the live site never runs ahead of its database.
+- **Deleting test accounts:** `npm run delete-customers:live` lists the
+  customer accounts on the live database (asks for the Neon direct address,
+  hidden), lets you pick some, and deletes them with their dogs, bookings,
+  consent forms, reviews and contact messages. It never touches admin
+  accounts and skips anyone with payment records. For old customers, use the
+  Admin "Old records" page instead.
 - **Terms and consent wording** lives in `src/data/consent.ts`. Change
   `CONSENT_VERSION` whenever the wording changes; every booking stores the
   exact wording it was signed under.

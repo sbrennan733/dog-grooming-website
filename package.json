@@ -11,6 +11,8 @@
     "lint": "eslint",
     "make-admin": "tsx prisma/make-admin.ts",
     "make-admin:live": "tsx prisma/make-admin.ts --live",
+    "delete-customers": "tsx prisma/delete-customers.ts",
+    "delete-customers:live": "tsx prisma/delete-customers.ts --live",
     "db:start": "prisma dev start dgw",
     "db:deploy": "prisma migrate deploy",
     "db:deploy:live": "tsx prisma/migrate-live.ts",
