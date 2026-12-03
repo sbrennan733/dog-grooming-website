@@ -38,14 +38,14 @@ export default function GalleryPage() {
           {galleryImages.map((image) => (
             <div
               key={image.src}
-              className="w-full overflow-hidden rounded-3xl shadow-soft sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]"
+              className="w-full overflow-hidden rounded-3xl shadow-soft sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
             >
               <Image
                 src={image.src}
                 alt={image.alt}
                 width={image.width}
                 height={image.height}
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="aspect-[3/4] w-full object-cover transition duration-300 hover:scale-105"
               />
             </div>

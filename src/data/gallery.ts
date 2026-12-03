@@ -20,12 +20,6 @@ export const galleryImages: GalleryImage[] = [
     height: 1750,
   },
   {
-    src: "/images/dogs/white-dog-in-car.webp",
-    alt: "White dog with a red collar sitting in a car boot after being groomed",
-    width: 1500,
-    height: 2000,
-  },
-  {
     src: "/images/dogs/border-collie.webp",
     alt: "Brown and white collie with a happy open mouth, standing on the grooming table",
     width: 1500,
