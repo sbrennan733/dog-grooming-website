@@ -93,14 +93,14 @@ async function writeToDevOutbox(message: EmailMessage): Promise<void> {
 
 export type EmailTransport = "graph" | "smtp" | "outbox" | "none";
 
-// Emails to the business itself (signed consent forms, contact messages)
-// only ever go to the owner's own inbox, so they stay on her Outlook sender
-// and the customer's details are not passed to a second company. Emails to
-// customers go through the SMTP service (Resend) when it is set up, because
-// it sends from the website's own domain, which Gmail and others trust more
-// than an Outlook address linking to a different domain.
+// Everything goes through the SMTP service (Resend) when it is set up. It
+// sends from the website's own domain, which Gmail and Outlook trust more
+// than an Outlook address linking to a different domain, and it means emails
+// to the owner (signed consent forms, contact messages) arrive as normal
+// incoming mail. An email sent from her own Outlook account to herself shows
+// up only in Sent Items, never in the inbox. Microsoft Graph is the fallback
+// for when the SMTP settings are missing.
 export function chooseTransport(
-  to: string,
   env: Partial<Record<string, string>> = process.env
 ): EmailTransport {
   const graph = Boolean(env.MS_CLIENT_ID && env.MS_REFRESH_TOKEN);
@@ -110,17 +110,8 @@ export function chooseTransport(
     return "outbox";
   }
 
-  const toBusiness =
-    to.trim().toLowerCase() === businessInfo.contact.email.toLowerCase();
-
-  const order: EmailTransport[] = toBusiness
-    ? ["graph", "smtp"]
-    : ["smtp", "graph"];
-
-  for (const transport of order) {
-    if (transport === "graph" && graph) return "graph";
-    if (transport === "smtp" && smtp) return "smtp";
-  }
+  if (smtp) return "smtp";
+  if (graph) return "graph";
 
   return env.NODE_ENV !== "production" ? "outbox" : "none";
 }
@@ -128,7 +119,7 @@ export function chooseTransport(
 export async function sendEmail(message: EmailMessage): Promise<void> {
   // EMAIL_MODE=outbox forces the local outbox folder even when real email is
   // configured, so development and tests can never email real people.
-  const transport = chooseTransport(message.to);
+  const transport = chooseTransport();
 
   if (transport === "outbox") {
     await writeToDevOutbox(message);
@@ -154,6 +145,6 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
   // Fail loudly: silently dropping verification emails would leave
   // customers stuck with no way to know why.
   throw new Error(
-    "Email is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASS (for customer emails) and MS_CLIENT_ID and MS_REFRESH_TOKEN (for the business inbox), see .env.example."
+    "Email is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS and EMAIL_FROM (or, as a fallback, MS_CLIENT_ID and MS_REFRESH_TOKEN), see .env.example."
   );
 }
