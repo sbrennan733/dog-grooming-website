@@ -1,16 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Button from "@/components/ui/Button";
 import FormField from "@/components/ui/FormField";
 import { addAvailableSlots } from "@/app/admin/availability/actions";
-import { SLOT_TIME_OPTIONS } from "@/lib/validations/availability";
+import { slotTimeOptions, type DayHours } from "@/lib/validations/availability";
 
-export default function AddSlotsForm({ minDate }: { minDate: string }) {
+interface AddSlotsFormProps {
+  minDate: string;
+  // Opening hours indexed by JavaScript weekday number (0 is Sunday).
+  hoursByWeekday: (DayHours | undefined)[];
+}
+
+export default function AddSlotsForm({
+  minDate,
+  hoursByWeekday,
+}: AddSlotsFormProps) {
   const [state, formAction, pending] = useActionState(
     addAvailableSlots,
     undefined
   );
+  const [date, setDate] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  // The date is a plain calendar date, so read its weekday in UTC.
+  const weekday = date ? new Date(`${date}T00:00:00Z`).getUTCDay() : NaN;
+  const hours = Number.isNaN(weekday) ? undefined : hoursByWeekday[weekday];
+  const { times, followsOpeningHours } = slotTimeOptions(hours, showAll);
+  const hasHours = slotTimeOptions(hours).followsOpeningHours;
 
   return (
     <form action={formAction} className="space-y-5">
@@ -20,7 +37,8 @@ export default function AddSlotsForm({ minDate }: { minDate: string }) {
         type="date"
         min={minDate}
         required
-        defaultValue={state?.values?.date}
+        value={date}
+        onChange={(event) => setDate(event.target.value)}
         errors={state?.errors?.date}
       />
 
@@ -34,8 +52,24 @@ export default function AddSlotsForm({ minDate }: { minDate: string }) {
           start times that are far enough apart.
         </p>
 
+        {!date && (
+          <p className="text-sm font-semibold text-ink">
+            Choose a date to see its times.
+          </p>
+        )}
+
+        {date && (
+          <p role="status" className="mb-3 text-sm text-muted">
+            {followsOpeningHours
+              ? `Showing your opening hours for this day, ${hours?.startTime} to ${hours?.endTime}.`
+              : hasHours
+                ? "Showing all times, including outside your opening hours."
+                : "You're not usually open this day, so all times are shown."}
+          </p>
+        )}
+
         <div className="flex flex-wrap gap-2">
-          {SLOT_TIME_OPTIONS.map((time) => (
+          {(date ? times : []).map((time) => (
             <label
               key={time}
               className="cursor-pointer rounded-full border-2 border-line-input bg-surface px-4 py-1.5 text-sm font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-on-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
@@ -51,6 +85,18 @@ export default function AddSlotsForm({ minDate }: { minDate: string }) {
             </label>
           ))}
         </div>
+
+        {hasHours && (
+          <button
+            type="button"
+            onClick={() => setShowAll((current) => !current)}
+            className="mt-3 text-sm font-bold text-brand hover:underline"
+          >
+            {showAll
+              ? "Show only opening hours"
+              : "Show earlier and later times"}
+          </button>
+        )}
 
         {state?.errors?.times?.map((error) => (
           <p

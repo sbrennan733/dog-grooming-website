@@ -57,6 +57,18 @@ export default async function AvailabilityPage() {
 
   const byDay = new Map(templates.map((template) => [template.dayOfWeek, template]));
 
+  // DAYS starts on Monday; JavaScript weekday numbers start on Sunday.
+  const hoursByWeekday = [DAYS[6], ...DAYS.slice(0, 6)].map((day) => {
+    const row = byDay.get(day);
+    return (
+      row && {
+        isClosed: row.isClosed,
+        startTime: row.startTime,
+        endTime: row.endTime,
+      }
+    );
+  });
+
   // "2026-10-28|09:00" for every time that already has a booking starting.
   const bookedStarts = new Set(
     upcomingBookings.map((booking) => {
@@ -90,7 +102,7 @@ export default async function AvailabilityPage() {
         <div className="mb-10 rounded-3xl bg-surface-alt p-6">
           <h2 className="mb-4 text-xl text-ink">Open times on a date</h2>
 
-          <AddSlotsForm minDate={today} />
+          <AddSlotsForm minDate={today} hoursByWeekday={hoursByWeekday} />
         </div>
 
         <h2 className="mb-4 text-3xl text-ink">Upcoming open times</h2>
@@ -150,8 +162,9 @@ export default async function AvailabilityPage() {
         <h2 className="mb-2 mt-16 text-3xl text-ink">Opening hours</h2>
 
         <p className="mb-6 text-muted">
-          These are the hours shown on the website. They don&apos;t decide
-          what can be booked; that&apos;s the times you open above.
+          These are the hours shown on the website, and they set which start
+          times are offered above. Customers can still only book the times you
+          open.
         </p>
 
         <form action={updateWeeklyAvailability} className="space-y-4">
