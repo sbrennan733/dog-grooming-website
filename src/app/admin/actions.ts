@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth-guards";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
 import { buildBookingStatusEmail } from "@/lib/email/booking-status-email";
+import { buildReviewRequestEmail } from "@/lib/email/review-request-email";
 import { priceForDog } from "@/lib/dog-size";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -23,7 +24,8 @@ function formatPrice(pence: number): string {
 }
 
 // Confirming or cancelling emails the customer the booking details. Marking
-// a past appointment completed moves it to the Past bookings tab (no email).
+// a past appointment completed moves it to the Past bookings tab and emails
+// the customer once, inviting a review.
 export async function setBookingStatus(
   bookingId: string,
   decision: BookingDecision
@@ -79,12 +81,41 @@ export async function setBookingStatus(
   revalidatePath("/customer");
   revalidatePath("/booking");
 
-  if (decision === "COMPLETED") {
-    return { ok: true, message: "Marked completed and moved to Past bookings." };
-  }
-
   // The status is saved first; a mail problem must not undo it.
   const customer = booking.user.email;
+
+  if (decision === "COMPLETED") {
+    try {
+      let accountUrl: string | undefined;
+      try {
+        accountUrl = `${await getSiteUrl()}/customer`;
+      } catch {
+        accountUrl = undefined;
+      }
+
+      await sendEmail(
+        buildReviewRequestEmail({
+          to: customer,
+          customerName: booking.user.name,
+          dogName: booking.dog.name,
+          accountUrl,
+        })
+      );
+    } catch (error) {
+      console.error("Could not send review request email:", error);
+      return {
+        ok: true,
+        emailFailed: true,
+        message: `Marked completed, but the review email to ${customer} could not be sent.`,
+      };
+    }
+
+    return {
+      ok: true,
+      message: `Marked completed. We emailed ${customer} asking for a review.`,
+    };
+  }
+
   try {
     let rebookUrl: string | undefined;
     try {
@@ -94,6 +125,13 @@ export async function setBookingStatus(
     }
 
     const price = priceForDog(booking.service, booking.dog);
+
+    // The salon is at a home address, so it is kept out of the website and
+    // the code, and only sent to customers whose booking is confirmed.
+    const visitAddress = process.env.BUSINESS_VISIT_ADDRESS?.trim();
+    if (decision === "CONFIRMED" && !visitAddress) {
+      console.warn("BUSINESS_VISIT_ADDRESS is not set, so the email has no address.");
+    }
 
     await sendEmail(
       buildBookingStatusEmail({
@@ -105,6 +143,7 @@ export async function setBookingStatus(
         scheduledAt: booking.scheduledAt,
         priceText: `${price.isFrom ? "from " : ""}${formatPrice(booking.priceAtBooking)}`,
         rebookUrl,
+        visitAddress,
       })
     );
   } catch (error) {

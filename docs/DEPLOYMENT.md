@@ -91,6 +91,9 @@ Keep test emails few: Microsoft suspended the sending account once already.
   The domain must show as Verified in Resend (its DNS records are added in
   Vercel). Never send test emails to made-up addresses: Resend can shut an
   account down if more than 4% of emails bounce.
+- **Salon address:** set `BUSINESS_VISIT_ADDRESS` in Vercel to the full street
+  address. It only appears in booking confirmation emails. Don't write it into
+  the code or this repo: it is a home address. Redeploy after changing it.
 - **Microsoft (fallback only):** `MS_CLIENT_ID` and `MS_REFRESH_TOKEN` are
   only used if the Resend settings are missing. The token expires after 90
   days without use; if you ever need that fallback, run

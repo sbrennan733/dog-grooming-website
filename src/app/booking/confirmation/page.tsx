@@ -19,7 +19,8 @@ export default function BookingConfirmationPage() {
         confirmation. We&apos;ll be in touch to confirm
         {businessInfo.payment.depositsEnabled
           ? " and arrange your deposit."
-          : ". Payment is taken in cash at your appointment."}
+          : ". Payment is taken in cash at your appointment."}{" "}
+        Your confirmation email will include our address.
       </p>
 
       <ButtonLink href="/customer">View My Account</ButtonLink>

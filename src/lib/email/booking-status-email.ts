@@ -14,6 +14,8 @@ interface BookingEmailInput {
   priceText: string;
   // Link to the booking page, if the site address is known.
   rebookUrl?: string;
+  // The full street address, only used in confirmation emails.
+  visitAddress?: string;
 }
 
 function formatAppointment(scheduledAt: Date): string {
@@ -45,6 +47,7 @@ export function buildBookingStatusEmail(input: BookingEmailInput): EmailMessage 
     scheduledAt,
     priceText,
     rebookUrl,
+    visitAddress,
   } = input;
 
   const business = businessInfo.name;
@@ -67,7 +70,11 @@ export function buildBookingStatusEmail(input: BookingEmailInput): EmailMessage 
     ["Price", confirmed ? `${priceText}, payable in cash at your appointment` : priceText],
   ];
   if (confirmed) {
-    details.push(["Where", businessInfo.contact.address]);
+    details.push([
+      "Where",
+      visitAddress ||
+        `${businessInfo.contact.address}. Call or text us on ${businessInfo.contact.phone} for the full address.`,
+    ]);
   }
 
   const outro = confirmed
@@ -99,7 +106,7 @@ export function buildBookingStatusEmail(input: BookingEmailInput): EmailMessage 
         ${details
           .map(
             ([label, value]) =>
-              `<tr><td style="padding:6px 12px 6px 0;color:#645c66;vertical-align:top;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:6px 0;font-weight:bold;">${escapeHtml(value)}</td></tr>`
+              `<tr><td style="padding:6px 12px 6px 0;color:#645c66;vertical-align:top;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:6px 0;vertical-align:top;font-weight:bold;">${escapeHtml(value)}</td></tr>`
           )
           .join("\n        ")}
       </table>
