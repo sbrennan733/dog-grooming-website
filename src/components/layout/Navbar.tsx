@@ -79,7 +79,21 @@ export default function Navbar() {
             <span aria-hidden="true" className="inline-block h-9 w-24" />
           ) : status === "authenticated" ? (
             <>
-              <span className="font-semibold text-ink">{session.user.name}</span>
+              {session.user.role === "ADMIN" ? (
+                <span className="font-semibold text-ink">
+                  {session.user.name}
+                </span>
+              ) : (
+                <Link
+                  href="/customer"
+                  aria-current={
+                    pathname.startsWith("/customer") ? "page" : undefined
+                  }
+                  className={linkClassName(pathname.startsWith("/customer"))}
+                >
+                  My account
+                </Link>
+              )}
               <button
                 onClick={() => signOut()}
                 className="rounded-full border-2 border-line px-5 py-2 text-sm font-bold text-ink transition hover:bg-surface-alt"

@@ -57,6 +57,23 @@ export default function MobileMenu({
           </Link>
         )}
 
+        {status === "authenticated" && session.user.role !== "ADMIN" && (
+          <Link
+            href="/customer"
+            onClick={closeMenu}
+            aria-current={
+              pathname.startsWith("/customer") ? "page" : undefined
+            }
+            className={`py-3.5 text-lg hover:text-brand ${
+              pathname.startsWith("/customer")
+                ? "font-bold text-ink"
+                : "text-muted"
+            }`}
+          >
+            My account
+          </Link>
+        )}
+
         {status === "authenticated" ? (
           <button
             onClick={() => {
