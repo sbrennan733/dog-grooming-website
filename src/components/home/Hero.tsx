@@ -1,8 +1,14 @@
 import Image from "next/image";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { galleryImages } from "@/data/gallery";
 
-const heroImage = galleryImages[1];
+// The front of the salon. It's a wide photo with a sign at each side, so the
+// frame below is landscape; a tall crop would cut both signs off.
+const heroImage = {
+  src: "/images/brand/salon-front.webp",
+  alt: "The front of the Bubbles and Barks salon: a wooden cabin with grey double doors and a round Bubbles and Barks sign on each side",
+  width: 2000,
+  height: 1569,
+};
 
 export default function Hero() {
   return (
@@ -45,7 +51,7 @@ export default function Hero() {
             height={heroImage.height}
             sizes="(min-width: 768px) 50vw, 448px"
             priority
-            className="relative mx-auto aspect-[4/5] w-full max-w-md rounded-[2.25rem] object-cover object-[50%_20%] shadow-lift md:max-w-full"
+            className="relative mx-auto aspect-[5/4] w-full max-w-md rounded-[2.25rem] object-cover shadow-lift md:max-w-full"
           />
         </div>
       </div>
