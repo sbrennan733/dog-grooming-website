@@ -35,7 +35,11 @@ export default function LoginForm() {
     setPending(false);
 
     if (result?.error) {
-      setErrorMessage("Invalid email or password.");
+      setErrorMessage(
+        result.code === "too_many_attempts"
+          ? "Too many attempts. Please wait 15 minutes and try again, or reset your password."
+          : "Invalid email or password."
+      );
       return;
     }
 
@@ -47,6 +51,12 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {searchParams.get("reset") === "done" && (
+        <p role="status" className="font-semibold text-ok-ink">
+          Your password has been changed. Please log in.
+        </p>
+      )}
+
       <FormField
         label="Email"
         name="email"
@@ -62,6 +72,15 @@ export default function LoginForm() {
         required
         autoComplete="current-password"
       />
+
+      <p className="text-sm">
+        <Link
+          href="/forgot-password"
+          className="font-bold text-brand hover:underline"
+        >
+          Forgot your password?
+        </Link>
+      </p>
 
       {errorMessage && (
         <p role="alert" className="text-sm text-danger">

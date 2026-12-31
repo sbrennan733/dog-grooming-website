@@ -53,6 +53,7 @@ model User {
   dogs                    Dog[]
   bookings                Booking[]
   emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
   reviews                 Review[]
 }
 
@@ -68,6 +69,33 @@ model EmailVerificationToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// Password reset links. Stored hashed, like the verification tokens. Used and
+// replaced rows are kept for a while so requests can be rate limited.
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Recent sign-in attempts, used to stop password guessing. Not linked to User,
+// so attempts on addresses with no account are limited the same way.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  // A keyed hash of the network address, never the address itself.
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([createdAt])
 }
 
 enum DogSize {
