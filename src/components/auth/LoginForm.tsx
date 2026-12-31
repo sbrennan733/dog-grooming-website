@@ -6,11 +6,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import FormField from "@/components/ui/FormField";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const [errorMessage, setErrorMessage] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -39,7 +39,9 @@ export default function LoginForm() {
       return;
     }
 
-    router.push(callbackUrl);
+    router.push(
+      safeRedirectPath(searchParams.get("callbackUrl"), window.location.origin)
+    );
     router.refresh();
   }
 
