@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 // Update this whenever the notice changes.
-const LAST_UPDATED = "4 December 2026";
+const LAST_UPDATED = "30 December 2026";
 
 const sectionClassName = "mb-6 rounded-3xl bg-surface p-8 shadow-soft";
 const listClassName = "list-disc space-y-2 pl-5 text-muted";
@@ -104,6 +104,12 @@ export default function PrivacyPage() {
               (creating your account, taking and confirming appointments,
               emailing you about them). Our legal reason is that we need it
               to provide the service you asked for.
+            </li>
+            <li>
+              <strong className="text-ink">To ask how your visit went.</strong>{" "}
+              After an appointment we send one email inviting you to leave a
+              review. Our legal reason is our legitimate interest in hearing
+              from our customers. You can object by contacting us.
             </li>
             <li>
               <strong className="text-ink">
