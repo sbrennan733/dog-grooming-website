@@ -96,6 +96,10 @@ export default async function AdminPage({
           <h1 className="text-4xl text-ink">Bookings</h1>
 
           <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/admin/customers" variant="secondary">
+              Customers
+            </ButtonLink>
+
             <ButtonLink href="/admin/messages" variant="secondary">
               {unreadMessages > 0
                 ? `Messages (${unreadMessages} new)`
