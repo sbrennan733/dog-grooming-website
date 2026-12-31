@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 // Update this whenever the notice changes.
-const LAST_UPDATED = "30 December 2026";
+const LAST_UPDATED = "31 December 2026";
 
 const sectionClassName = "mb-6 rounded-3xl bg-surface p-8 shadow-soft";
 const listClassName = "list-disc space-y-2 pl-5 text-muted";
@@ -49,6 +49,12 @@ export default function PrivacyPage() {
               <strong className="text-ink">Your account:</strong> your name,
               email address and a password (stored scrambled, so we cannot
               read it).
+            </li>
+            <li>
+              <strong className="text-ink">Sign-in attempts:</strong> to stop
+              people guessing passwords, we briefly keep the email address tried
+              and a scrambled form of the network address it came from. These
+              are deleted after about a day.
             </li>
             <li>
               <strong className="text-ink">Your dogs:</strong> name, breed,
